@@ -2330,5 +2330,6 @@ $('#f_cafe').addEventListener('change',buildTimeChips);
 DB.ready.then(()=>{ const me=getMe(), n=newCount(me); if(me&&n) setTimeout(()=>toast('🔔 '+n+' new '+(n>1?'people are':'person is')+' available to meet. Tap My matches.'),1200); lastNew=n; });
 if(DESK_ID){ DB.ready.then(()=>{ deskReady=true; renderDesk(); openOv('deskOv'); }); }
 </script>
+<p><a href="feedback.html">Reviews and feedback</a></p>
 </body>
 </html>
