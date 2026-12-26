@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviews and feedback | Coffee With Stranger</title>
+<style>
+:root{--bg:#f3f7f5;--ink:#1d2b27;--brand:#1f5c4a;--line:#b9cbc4;--card:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem}
+h1,h2{color:var(--brand);line-height:1.25}
+label{display:block;margin-top:.8rem}
+input,select,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:6px}
+button{margin-top:1rem;background:var(--brand);color:#fff;cursor:pointer}
+article{background:var(--card);border-left:4px solid var(--brand);padding:.6rem 1rem;margin:.8rem 0;overflow-wrap:anywhere}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<main>
+<a href="./">Back to home</a>
+<h1>Tell us how your coffee went</h1>
+
+<form id="f">
+<label>Type
+<select name="type">
+<option value="review">Public review</option>
+<option value="feedback">Private feedback or complaint</option>
+</select></label>
+<label>Your name <input name="name" required maxlength="60"></label>
+<label>Rating
+<select name="rating">
+<option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+</select></label>
+<label>Message <textarea name="message" rows="4" required maxlength="600"></textarea></label>
+<button>Send</button>
+<p id="status" role="status"></p>
+</form>
+
+<p>Need help? Email <a href="mailto:support@coffee-with-stranger.in">support@coffee-with-stranger.in</a></p>
+
+<h2>Reviews</h2>
+<div id="list">No reviews yet.</div>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Paste your config: Firebase console > Project settings > Your apps
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "coffee-with-stranger",
+  appId: "PASTE_HERE"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+const f = document.getElementById("f"), status = document.getElementById("status");
+
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = new FormData(f), type = d.get("type");
+  const doc = {name:d.get("name").trim(), rating:Number(d.get("rating")),
+               message:d.get("message").trim(), createdAt:serverTimestamp()};
+  if (type === "review") doc.approved = false;
+  const button = f.querySelector("button");
+  button.disabled = true;
+  try {
+    await addDoc(collection(db, type === "review" ? "reviews" : "feedback"), doc);
+    f.reset();
+    status.textContent = type === "review" ? "Thank you. Your review will appear after we check it." : "Thank you. Your feedback was sent.";
+  } catch (err) {
+    status.textContent = "Could not send. Please try again or email us.";
+  }
+  button.disabled = false;
+});
+
+try {
+  const snap = await getDocs(query(collection(db,"reviews"), where("approved","==",true)));
+  const list = document.getElementById("list");
+  if (!snap.empty) list.textContent = "";
+  snap.forEach(s => {
+    const r = s.data(), a = document.createElement("article"), h = document.createElement("strong"), p = document.createElement("p");
+    h.textContent = r.name + " " + "★".repeat(r.rating);
+    p.textContent = r.message;
+    a.append(h, p);
+    list.append(a);
+  });
+} catch (err) { console.error(err); }
+</script>
+</body>
+</html>
