@@ -2431,5 +2431,28 @@ DB.ready.then(()=>{ const me=getMe(), n=newCount(me); if(me&&n) setTimeout(()=>t
 if(DESK_ID){ DB.ready.then(()=>{ deskReady=true; renderDesk(); openOv('deskOv'); }); }
 </script>
 <p><a href="feedback.html">Reviews and feedback</a></p>
+<dialog id="deleteBox">
+  <h3>Delete your account?</h3>
+  <p>You will be removed from matches.</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Cancel</button>
+    <button value="confirm">Confirm delete</button>
+  </form>
+</dialog>
+
+<script>
+  const box = document.getElementById('deleteBox');
+
+  function askDelete() {          // call this from "Delete my account"
+    box.returnValue = 'cancel';
+    box.showModal();
+  }
+
+  box.addEventListener('close', () => {
+    if (box.returnValue === 'confirm') {
+      deleteAccount();            // your existing delete code
+    }
+  });
+</script>
 </body>
 </html>
